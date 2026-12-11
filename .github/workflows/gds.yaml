@@ -17,6 +17,7 @@ jobs:
         uses: TinyTapeout/tt-gds-action@ttgf26c
         with:
           pdk: gf180mcuD
+          librelane-version: '3.0.14'
 
   precheck:
     needs: gds
@@ -34,7 +35,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: GL test
+      - name: Option A gate-level test
+        env:
+          SUITE: option-a
+          COCOTB_RESULTS_FILE: results.xml
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
 
   viewer:
