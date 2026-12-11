@@ -16,16 +16,20 @@
   "PL_TARGET_DENSITY_PCT": 60,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 100 ns corresponds to 10 MHz.",
-  "CLOCK_PERIOD": 100,
+  "//": "The value is in nanoseconds, so 20 ns corresponds to 50 MHz.",
+  "CLOCK_PERIOD": 20,
 
   "//": "Repair transition violations using the post-global-route estimate at the worst measured corner.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "RSZ_CORNERS": ["max_ss_125C_3v00"],
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
 
-  "//": "Treat remaining setup and electrical failures as errors at every reported corner.",
-  "SETUP_VIOLATION_CORNERS": ["*"],
+  "//": "Favor delay in synthesis and repair timing with the global-route estimate.",
+  "SYNTH_STRATEGY": "DELAY 0",
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+
+  "//": "Slow setup slack is reported but non-blocking under the owner-approved 50 MHz policy.",
+  "SETUP_VIOLATION_CORNERS": ["*_tt_*", "*_ff_*"],
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],
   "MAX_CAP_VIOLATION_CORNERS": ["*"],
 

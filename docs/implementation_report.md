@@ -1,6 +1,45 @@
 # Implementation report
 
-## Design and inputs
+## 50 MHz configuration
+
+This configuration uses a 20 ns clock period and a standard GF180 `1x1`
+tile. The metadata is 50,000,000 Hz. There are no RTL or pinout changes
+from the preserved 10 MHz reference at commit `fab731d`. The provider
+template sets input and output delays to 20% of the clock period, so the
+STA delay budget is 4 ns at each interface boundary. Loads and clock
+uncertainty retain the template defaults.
+
+The period-only experiment failed slow-corner setup with −5.641 ns worst
+slack. LibreLane's `DELAY 0` synthesis strategy and post-global-routing
+timing repair reduced the worst failure to −0.703 ns. The user approved
+making only slow-corner setup non-blocking for GitHub Actions. STA still
+reports all nine corners. Typical and fast setup, all hold checks, and
+electrical and physical checks retain their acceptance criteria.
+50 MHz all-corner setup closure remains open.
+
+| Post-route check | Local result |
+| --- | --- |
+| Worst typical setup slack | +7.437 ns at max RC |
+| Nominal typical setup slack | +7.603 ns |
+| Worst fast setup slack | +10.364 ns at max RC |
+| Slow setup slack, min / nom / max RC | −0.184 / −0.389 / −0.703 ns |
+| Slow setup TNS, min / nom / max RC | −0.586 / −1.442 / −2.659 ns |
+| Worst hold slack | +0.541 ns, with zero hold TNS at all corners |
+| Slew, capacitance and fanout | Zero violations at all nine corners |
+| Routing DRC, Magic DRC, Netgen LVS and antenna | Zero reported violations or mismatches |
+| Non-filler physical standard cells | 769 cells, 10,962.80 µm², 21.10% core utilization |
+| Remaining area before fill | 41,004.17 µm² (78.90% of the core) |
+
+The worst slow setup path starts at weight bit `uio_in[0]` and ends at an
+accumulator register. Data arrives at 21.008 ns for a required time of
+20.306 ns. Local trial evidence is at `runs/50mhz-timing/final/metrics.json`
+and `runs/50mhz-timing/57-openroad-stapostpnr/`. The flow retains the
+official provider precheck and gate-level jobs. See the GDS workflow
+run associated with the commit for those job results and artifacts.
+Use the commands below with this revision's tracked 20 ns configuration
+to reproduce the 50 MHz build.
+
+## Preserved 10 MHz reference and shared design inputs
 
 - Tiny Tapeout GF Verilog template commit
   `e0d770f2c5683019858465324f6a4c36e94504db`.

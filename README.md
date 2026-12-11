@@ -3,7 +3,10 @@
 A one-tile Tiny Tapeout GF180 project with one signed 16-bit accumulator.
 Present one signed INT8 activation and one ternary weight per eligible rising
 edge. The weight selects addition, subtraction or hold. The result wraps modulo
-65536. The physical clock constraint is 100 ns (10 MHz).
+65536. The physical clock constraint is 20 ns (50 MHz). Post-route setup passes
+the typical and fast corners. Slow-corner setup failures are reported and
+are non-blocking for CI by owner decision. The preserved 10 MHz build
+closed setup and hold at every tested corner.
 
 See [operation and pinout](docs/info.md) and the
 [implementation report](docs/implementation_report.md).
