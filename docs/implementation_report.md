@@ -9,7 +9,7 @@
   The LibreLane source configuration independently sets `CLOCK_PORT=clk`
   and `CLOCK_PERIOD=100` ns.
 - Provider workflow `TinyTapeout/tt-gds-action@ttgf26c`, with GF180
-  `gf180mcuD` and LibreLane 3.0.14. The local configuration generator uses
+  `gf180mcuD` and LibreLane 3.0.14. The GDS job and local configuration generator use
   Tiny Tapeout support tools commit `53ac72e47ea11d042505263ca35e0a7683d12a86`.
 - LibreLane 3.0.14 selects Ciel GF180 PDK revision
   `54435919abffb937387ec956209f9cf5fd2dfbee`.
@@ -49,7 +49,55 @@ The mapped netlist contains 202 GF180 7-track standard cells, including
 `1x1` floorplan uses a 346.64 × 160.72 µm die and a 51,966.97 µm² core.
 The resolved clock period is 100 ns.
 
-## Physical build and evidence
+## Local implementation and signoff
+
+The initial route recorded up to 63 transition violations, despite setup and
+hold closure. Post-global-routing design repair at the slow max-RC corner
+with a 20% slew margin eliminated the violations. The tracked configuration
+also enables mandatory setup, slew and capacitance checks at all reported
+corners. The clock, I/O constraints, die size, pins and RTL are identical
+to the initial implementation.
+
+The repaired legal layout has 671 non-filler standard cells including tap,
+endcap and tie cells, with 8,238.59 µm² of cell area. Those cells occupy
+15.85% of the 51,966.97 µm² core (339.92 × 152.88 µm). An additional 925
+filler cells bring the all-instance count to 1,596. Global routing reported
+zero overflow and 4.11% overall resource use after the repair pass.
+Detailed routing, Magic DRC, Netgen LVS and final antenna checks reported
+zero violations. Setup and hold TNS are zero at every corner. Final slew,
+capacitance and fanout counts are zero at every corner.
+
+| Extraction / PVT corner | Setup worst slack (ns) | Hold worst slack (ns) |
+| --- | ---: | ---: |
+| nom_tt_025C_3v30 | 52.878 | 1.058 |
+| nom_ss_125C_3v00 | 45.961 | 2.383 |
+| nom_ff_n40C_3v60 | 55.832 | 0.489 |
+| min_tt_025C_3v30 | 52.925 | 1.052 |
+| min_ss_125C_3v00 | 46.050 | 2.371 |
+| min_ff_n40C_3v60 | 55.861 | 0.485 |
+| max_tt_025C_3v30 | 52.820 | 1.066 |
+| max_ss_125C_3v00 | 45.854 | 2.399 |
+| max_ff_n40C_3v60 | 55.797 | 0.494 |
+
+The worst setup path is the byte-select input `uio_in[4]` to `uo_out[4]`.
+The data arrival is 33.896 ns (20 ns external input delay and 13.896 ns
+internal path delay). Required time is 79.750 ns after the 20 ns external
+output delay and 0.250 ns uncertainty are deducted from the 100 ns period.
+The worst hold path is internal accumulator flip-flop feedback.
+The only unannotated drivers are the three unused input pins.
+
+The same eight functional Cocotb tests passed on the repaired powered
+netlist, including the 10,000 seeded cases. Local gate-level XML is at
+`runs/cocotb/gl-slew-repair/results.xml`. The local repair evidence is at
+`runs/slew-repair/final/metrics.json` and
+`runs/slew-repair/56-openroad-stapostpnr/`. The final directory includes
+GDS, DEF, LEF, powered and unpowered Verilog, SDC and parasitic views.
+
+KLayout DRC and stream-out XOR are off in the inherited TT template
+configuration. The GF180 precheck is a separate provider job. The local
+Magic DRC and Netgen LVS checks ran on the repaired design.
+
+## Reproducing the build
 
 The GitHub workflow runs the pinned official GF180 action. With the Tiny
 Tapeout support tools checked out at `tt/`, their Python requirements
@@ -74,7 +122,7 @@ cell models and has no timing annotation.
 | C1 Scope and interface | Closed under the contract defaults for the separate ternary project |
 | C2 RTL and metadata | Implemented |
 | C3 Functional verification | Closed. RTL regression, mapped synthesis and lint passed |
-| C4 One-tile fit | Pending physical reports |
-| C5 Timing and signoff | Pending physical reports and provider precheck |
-| C6 Gate-level and documentation | Documentation and reference delivered. Hardened-netlist regression pending |
+| C4 One-tile fit | Closed locally. Legal one-tile placement and route |
+| C5 Timing and signoff | Local timing, electrical, DRC, LVS and antenna passed. See the GDS workflow for provider precheck status |
+| C6 Gate-level and documentation | Closed locally. All eight functional gate-level tests passed. Documentation and reference delivered |
 | C7 Silicon | Deferred |
