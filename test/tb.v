@@ -7,13 +7,11 @@
 module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
-`ifndef PHASE5_DENSE
   initial begin
     $dumpfile("tb.fst");
     $dumpvars(0, tb);
     #1;
   end
-`endif
 
   // Wire up the inputs and outputs:
   reg clk;
@@ -29,7 +27,8 @@ module tb ();
   wire VGND = 1'b0;
 `endif
 
-  tt_um_edge_ai_accelerator user_project (
+  // Instantiate the same top for RTL and hardened-netlist simulation.
+  tt_um_ducphong135_ternary_dot user_project (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST

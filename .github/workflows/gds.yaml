@@ -18,6 +18,7 @@ jobs:
         with:
           pdk: gf180mcuD
           librelane-version: '3.0.14'
+          tools-ref: '53ac72e47ea11d042505263ca35e0a7683d12a86'
 
   precheck:
     needs: gds
@@ -35,17 +36,5 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Option A gate-level test
-        env:
-          SUITE: option-a
-          COCOTB_RESULTS_FILE: results.xml
+      - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
-
-  viewer:
-    needs: gds
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write      # to deploy to Pages
-      id-token: write   # to verify the deployment originates from an appropriate source
-    steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttgf26c

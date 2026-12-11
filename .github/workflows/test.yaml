@@ -3,9 +3,6 @@ on: [push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-24.04
-    env:
-      SUITE: option-a
-      COCOTB_RESULTS_FILE: results.xml
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -26,7 +23,7 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
-      - name: Run Option A RTL tests
+      - name: Run tests
         run: |
           cd test
           make clean

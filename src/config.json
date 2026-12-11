@@ -16,12 +16,18 @@
   "PL_TARGET_DENSITY_PCT": 60,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 40 ns corresponds to 25 MHz.",
-  "CLOCK_PERIOD": 40,
+  "//": "The value is in nanoseconds, so 100 ns corresponds to 10 MHz.",
+  "CLOCK_PERIOD": 100,
 
-  "//": "Repair electrical and timing violations after global routing.",
+  "//": "Repair transition violations using the post-global-route estimate at the worst measured corner.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "RSZ_CORNERS": ["max_ss_125C_3v00"],
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
+
+  "//": "Treat remaining setup and electrical failures as errors at every reported corner.",
+  "SETUP_VIOLATION_CORNERS": ["*"],
+  "MAX_SLEW_VIOLATION_CORNERS": ["*"],
+  "MAX_CAP_VIOLATION_CORNERS": ["*"],
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
